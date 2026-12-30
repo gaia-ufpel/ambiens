@@ -60,6 +60,25 @@ from .theme import (
 )
 
 
+
+def _config_carregada(config: SimulationConfig) -> SimulationConfig:
+    """A config lida de um `configs.json` de execução volta a apontar para o
+    IDF escolhido pelo usuário, não para a cópia dentro da execução.
+
+    `idf_path` de uma execução é o `modelo.idf` dela; o de uma execução INI-C
+    é o modelo gerado pela norma, e etiquetar a partir dele duplicava os
+    objetos `INIC_*` (#28). O IDF do projeto fica em `source_idf_path` ou,
+    na INI-C, em `etiquetagem.idf_original`. A marca do grupo INI-C não passa
+    adiante: uma execução nova a partir dela não é parte daquele grupo.
+    """
+    opcoes = config.etiquetagem or {}
+    escolhido = opcoes.get("idf_original") or config.source_idf_path
+    if escolhido:
+        config.idf_path = escolhido
+    config.source_idf_path = None
+    config.etiquetagem = None
+    return config
+
 class MainWindow(tk.Tk):
     """Main application window."""
     
@@ -1690,7 +1709,7 @@ class MainWindow(tk.Tk):
         
         if file_path:
             try:
-                self.configs = SimulationConfig.from_json(file_path)
+                self.configs = _config_carregada(SimulationConfig.from_json(file_path))
                 self._update_ui_from_config()
                 self.results_panel.append_success(f"Configuração carregada de: {file_path}")
             except Exception as e:

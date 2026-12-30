@@ -45,6 +45,22 @@ def zona_sugerida(epw_path: str, idf_path: str = None):
     return norma.zona_bioclimatica(*local) if local else (None, "")
 
 
+def origem_do_projeto(config) -> str:
+    """O IDF de onde a etiquetagem parte.
+
+    A config de uma execução INI-C aponta para o modelo gerado
+    (`modelo_inic.idf`); regenerar a partir dele herda as alterações da norma.
+    Se o escolhido é um modelo da INI-C e a config guarda o IDF do projeto
+    (`etiquetagem.idf_original`), parte dele.
+    """
+    origem = config.source_idf_path or config.idf_path
+    original = (config.etiquetagem or {}).get("idf_original")
+    if (original and os.path.isfile(original) and origem
+            and os.path.isfile(origem) and modelos.gerado_pela_inic(origem)):
+        return original
+    return origem
+
+
 class EtiquetagemRun:
     """Mesma interface de `Simulation` (`run(q)`, `stop()`, `stop_requested`).
 
@@ -61,7 +77,7 @@ class EtiquetagemRun:
         self.opcoes = dict(opcoes)
         self._exportador = exportador
         self.simulation = None
-        origem = config.source_idf_path or config.idf_path
+        origem = origem_do_projeto(config)
         zonas = list(config.rooms or [])
         papeis = MODOS[opcoes["modo"]]
         com_aquecimento = aquecimento(opcoes["zb"], origem)

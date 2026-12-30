@@ -833,3 +833,23 @@ def test_duplicar_execucao_do_grupo_abre_a_etiquetagem(window, tmp_path):
     assert "disabled" in window.labeling_panel.chk_hourly_series.state()
     assert window.control_panel.get_name() == "Base (cópia)"
 
+
+def test_carregar_config_de_execucao_inic_volta_ao_idf_do_projeto(tmp_path):
+    # #28: o configs.json de uma execução INI-C aponta para o modelo gerado;
+    # carregá-lo e etiquetar duplicava os objetos INIC_*.
+    from confortimetro.gui.main_window import _config_carregada
+
+    original = str(tmp_path / "projeto.idf")
+    config = SimulationConfig(met_as_watts=125.496, _met=1.2, _idf_path=str(tmp_path / "grupo" / "modelo.idf"))
+    config.source_idf_path = str(tmp_path / "grupo" / "modelo_inic.idf")
+    config.etiquetagem = {"papel": "real", "grupo": "grupo", "idf_original": original}
+
+    carregada = _config_carregada(config)
+
+    assert carregada.idf_path == original
+    assert carregada.source_idf_path is None
+    assert carregada.etiquetagem is None
+
+    comum = SimulationConfig(met_as_watts=125.496, _met=1.2, _idf_path=str(tmp_path / "exec" / "modelo.idf"))
+    comum.source_idf_path = original
+    assert _config_carregada(comum).idf_path == original
