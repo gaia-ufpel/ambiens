@@ -203,3 +203,51 @@ def test_painel_e_cartao_da_nota(tmp_path):
     finally:
         root.destroy()
 
+
+def _nomes_duplicados(caminho):
+    from collections import Counter
+    with open(caminho, encoding="latin-1") as arquivo:
+        idf = modelos._Idf(arquivo.read())
+    contagem = Counter((obj["tipo"].lower(), obj["campos"][0].upper())
+                       for obj in idf.objetos if obj["campos"])
+    return sorted(nome for (_, nome), n in contagem.items()
+                  if n > 1 and nome.startswith(modelos.PREFIXO))
+
+
+@pytest.mark.parametrize("papel", list(modelos.PAPEIS))
+def test_regenerar_a_partir_de_modelo_inic_nao_duplica_nomes(tmp_path, papel):
+    # #28: com um modelo da INI-C como entrada, os ScheduleTypeLimits,
+    # Schedule e materiais INIC_* saíam duas vezes e o EnergyPlus abortava
+    # com "Duplicate name found".
+    primeiro, segundo = str(tmp_path / "1.idf"), str(tmp_path / "2.idf")
+    modelos.gerar_modelo(SALA, primeiro, papel, ["SALA"], "educacional",
+                         "Ensino superior", True)
+    assert not modelos.gerado_pela_inic(SALA)
+    assert modelos.gerado_pela_inic(primeiro)
+
+    avisos = modelos.gerar_modelo(primeiro, segundo, papel, ["SALA"], "educacional",
+                                  "Ensino superior", True)
+
+    assert _nomes_duplicados(segundo) == []
+    assert any("já é um modelo gerado pela etiquetagem" in aviso for aviso in avisos)
+
+
+def test_etiquetagem_parte_do_idf_original_da_config(tmp_path):
+    from confortimetro.config import SimulationConfig
+
+    gerado = str(tmp_path / "modelo_inic.idf")
+    modelos.gerar_modelo(SALA, gerado, "real", ["SALA"], "educacional", "Ensino superior", True)
+    config = SimulationConfig(met_as_watts=125.496, _met=1.2, _idf_path=gerado)
+    config.source_idf_path = gerado
+    config.etiquetagem = {"papel": "real", "idf_original": SALA}
+    assert execucao.origem_do_projeto(config) == SALA
+
+    # Escolhido pelo usuário (não é modelo da INI-C): vale o escolhido.
+    config.source_idf_path = SALA
+    config.etiquetagem = {"idf_original": gerado}
+    assert execucao.origem_do_projeto(config) == SALA
+
+    # Sem o original guardado, segue com o que foi escolhido.
+    config.source_idf_path = gerado
+    config.etiquetagem = None
+    assert execucao.origem_do_projeto(config) == gerado

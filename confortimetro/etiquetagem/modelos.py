@@ -15,6 +15,7 @@ As APP são as zonas escolhidas na execução; as demais são APT.
 """
 
 import math
+import os
 
 from confortimetro.etiquetagem import norma
 from confortimetro.idf.processor import _iter_objects, _read_text, _serialize_object
@@ -52,6 +53,10 @@ OCUPACAO = "INIC_OCUPACAO"
 DESLIGADO = "INIC_DESLIGADO"
 ABERTURA_JANELA = "INIC_ABERTURA"
 TERMOSTATO = "INIC_TERMOSTATO"
+# Prefixo reservado dos objetos que a etiquetagem cria: um IDF que já os tem
+# é um modelo gerado pela INI-C.
+PREFIXO = "INIC_"
+CABECALHO = "da INI-C gerado pelo Ambiens"
 PAREDE, COBERTURA, PISO, JANELA = "INIC_PAREDE", "INIC_COBERTURA", "INIC_PISO", "INIC_JANELA"
 
 # Folga entre a janela ampliada e a borda da parede, em metros.
@@ -88,7 +93,26 @@ class _Idf:
         obj["removido"] = True
 
     def novo(self, tipo, campos):
-        self.novos.append((tipo, [str(campo) for campo in campos]))
+        """Acrescenta o objeto; um de nome reservado (`PREFIXO`) substitui o de
+        mesmo tipo e nome que já exista, para que gerar o modelo a partir de um
+        modelo da INI-C não duplique nomes (o EnergyPlus aborta com
+        "Duplicate name found")."""
+        campos = [str(campo) for campo in campos]
+        nome = campos[0].upper() if campos else ""
+        if nome.startswith(PREFIXO):
+            chave = tipo.lower()
+            for obj in self.todos(tipo):
+                if obj["campos"] and obj["campos"][0].upper() == nome:
+                    self.remover(obj)
+            self.novos = [(t, c) for t, c in self.novos
+                          if not (t.lower() == chave and c and c[0].upper() == nome)]
+        self.novos.append((tipo, campos))
+
+    def gerado_pela_inic(self) -> bool:
+        """O IDF já é um modelo gerado pela etiquetagem?"""
+        return any(CABECALHO in linha for linha in self.linhas) or any(
+            obj["campos"] and obj["campos"][0].upper().startswith(PREFIXO)
+            for obj in self.objetos)
 
     def texto(self, cabecalho: str) -> str:
         por_inicio = {obj["ini"]: obj for obj in self.objetos}
@@ -790,6 +814,11 @@ def gerar_modelo(origem: str, destino: str, papel: str, zonas_app,
         raise ValueError(f"Zona(s) {', '.join(sorted(faltando))} não existem no IDF.")
 
     avisos = []
+    if idf.gerado_pela_inic():
+        avisos.append("O IDF de entrada já é um modelo gerado pela etiquetagem "
+                      f"({os.path.basename(origem)}): a etiquetagem deve partir do "
+                      "IDF do projeto, ou o modelo real herda as alterações da norma "
+                      "(e as da referência, se for o caso).")
     tipo = norma.TIPOLOGIAS[tipologia]
     if isinstance(tipo["paf"], tuple) and fachada_principal not in ORIENTACOES:
         raise ValueError(f"{tipo['nome']}: informe a orientação da fachada principal ("
@@ -805,9 +834,15 @@ def gerar_modelo(origem: str, destino: str, papel: str, zonas_app,
         ajustar_paf(idf, zonas_app, tipo["paf"], avisos, fachada_principal)
 
     with open(destino, "w", encoding="latin-1") as arquivo:
-        arquivo.write(idf.texto(f"Modelo {PAPEIS[papel].lower()} da INI-C gerado pelo Ambiens "
+        arquivo.write(idf.texto(f"Modelo {PAPEIS[papel].lower()} {CABECALHO} "
                                 f"({tipo['nome']}, {uso})"))
     return avisos
+
+
+def gerado_pela_inic(caminho: str) -> bool:
+    """O IDF em `caminho` já é um modelo gerado pela etiquetagem?"""
+    texto = _read_text(caminho)
+    return bool(texto) and _Idf(texto).gerado_pela_inic()
 
 
 def tem_aquecimento(origem: str) -> bool:
