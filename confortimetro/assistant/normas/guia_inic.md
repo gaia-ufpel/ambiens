@@ -84,5 +84,13 @@ mista: a dominante (maior área). Blocos: um FF e uma classe por bloco.
 - Simplificações conhecidas: o FF não aplica as exclusões da definição de
   área da envoltória; aberturas zenitais ficam como no real (Tabela C.1 não
   aplicada); só geometria detalhada e HVAC por `HVACTemplate`.
+- Parte sempre do IDF do projeto: com um modelo já gerado pela etiquetagem
+  como entrada (objetos `INIC_*`), usa o `idf_original` da config quando há,
+  e avisa; os objetos `INIC_*` são substituídos, nunca duplicados.
 - Resultado gravado em `ETIQUETAGEM.json` de cada execução do grupo; leia com
   a ferramenta `etiquetagem`.
+- Planilha opcional (`ETIQUETAGEM.xlsx` na primeira execução do grupo; caixa
+  "Gerar planilha do resultado" na página Etiquetagem, `--inic-planilha` na
+  CLI): resumo com a classe, cargas por zona do real e da referência, PHOCT
+  por zona no híbrido e, se pedida, a série horária de carga e temperatura
+  operativa. Mesmos números do `ETIQUETAGEM.json`.

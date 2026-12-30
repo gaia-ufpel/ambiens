@@ -228,6 +228,7 @@ descarte inicial é de dois dias de aquecimento, proporcional ao timestep.
 | `eplusout.eso` / `.csv` / `.err` / `.eio` / `.rdd` | Saídas brutas do EnergyPlus. Comece o diagnóstico por `eplusout.err`. |
 | `<ZONA>.xlsx` | Série temporal por zona: temperatura externa, ocupação, PMV, temperatura operativa, CO₂, estados de janela/ventilador/AC/DOAS e energia elétrica por timestep (AC, ventilador, demais equipamentos, iluminação e total). Também `MOTIVO_<ZONA>:Schedule Value` — soma de bits com o porquê das decisões do controlador (`confortimetro.control.motivos.decode` devolve os nomes; tabela no PRD 004) — e as variáveis de diagnóstico: demanda sensível até os setpoints, potência das serpentinas, setpoints do termostato, balanço de calor do ar da zona e ganho/perda pelas janelas. IDFs processados antes do `MOTIVO_*` simulam normalmente, sem a coluna. |
 | `ESTATISTICAS.xlsx` | Uma linha por zona com frações do tempo ocupado (`Aquecimento (%)`, `Resfriamento (%)`, `Ventilador ligado (%)`, `Janela aberta (%)`, `DOAS ligado (%)`, `Desconforto (%)`, `CO2 máximo (ppm)`), o consumo anual (`Aquecimento (kWh)`, `Resfriamento (kWh)` — incluindo AC e ventilador —, `Ventilador (kWh)`, `Energia total (kWh)`, incluindo equipamentos e iluminação), o conforto agregado (`PMV médio`, `PMV fora da faixa (%)` — o PMV do controlador, ASHRAE 55 com o efeito do ventilador, recalculado das séries de ar, radiante, UR, `VEL_` e `CLO_`; o Fanger do EnergyPlus fica só na série `pmv_fanger` —, `Fora da banda adaptativa (%)`) e `Timesteps simulados` — é ele que denuncia execuções de períodos diferentes, que não podem ser comparadas pelos totais. |
+| `ETIQUETAGEM.json` / `ETIQUETAGEM.xlsx` | Só na etiquetagem INI-C: a nota em cada pasta do grupo e, com a opção de planilha, o relatório em Excel na primeira (ver [Etiquetagem](#etiquetagem-da-envoltória-ini-c)). |
 | `<ZONA>_SPLIT.xlsx` | Recorte por período de cada zona (`VERAO`, `INVERNO`, `DIAS_VERAO`, `DIAS_INVERNO`), só com as horas ocupadas. O ano dos recortes vem da própria planilha. |
 
 ## 7.1 Comparar várias execuções
@@ -330,6 +331,8 @@ As `rooms` são as APP avaliadas; as demais zonas são APT.
     --uso "Ensino superior" --set 'rooms=["SALA_AULA","ATELIE1"]'   # --zb 2 opcional
 .venv/bin/python cli.py --inic hibrido ...    # + modelo real com janelas abrindo (PHOCT)
 .venv/bin/python cli.py --inic condicionado --tipologia varejo --fachada NE ...
+.venv/bin/python cli.py --inic condicionado ... --inic-planilha          # + ETIQUETAGEM.xlsx
+.venv/bin/python cli.py --inic hibrido ... --inic-planilha-series        # + série horária
 ```
 
 Tipologias (`--tipologia`): `educacional`, `escritorio`, `hospedagem`, `saude`
@@ -354,6 +357,20 @@ olha; as paredes a até 45° dela formam a fachada principal.
   8.12 a 8.19) pelo fator de forma e pela ZB (automática pelo município
   mais próximo do local do EPW). No híbrido, FHdesc desconta só a
   refrigeração e PHOCT ≥ 90 % dá A.
+- Planilha opcional (`--inic-planilha`; na GUI, a caixa "Gerar planilha do
+  resultado" da página Etiquetagem, marcada por padrão e gravada em
+  `config.etiquetagem.planilha`): `ETIQUETAGEM.xlsx` na pasta da primeira
+  execução do grupo, com as abas **Resumo** (tipologia, uso, modo, ZB, FF,
+  classe, RedCgTT e limites, CgTT real × referência, PHOCT, avisos),
+  **Cargas por zona** (resfriamento, aquecimento e total do real e da
+  referência por APP, kWh/ano, com linha TOTAL) e, no híbrido, **PHOCT por
+  zona** (PHOCT e FHdesc). `--inic-planilha-series` (ou a segunda caixa)
+  acrescenta a **Série horária** de carga e temperatura operativa de cada
+  papel e zona, lida do `eplusout.eso` (8760 linhas). Os números saem do
+  `ETIQUETAGEM.json`; falha ao gravar vira `WARNING` no log e não desfaz a
+  nota. Código em `etiquetagem/relatorio/` (ports and adapters: `modelo` e
+  `montagem` sem I/O, `adapters/` para JSON, ESO e xlsx; formato novo é um
+  adapter novo).
 - Recusa geometria simplificada (`Wall:Exterior`, `Window`…) e HVAC fora de
   `HVACTemplate`. Os avisos (PAF, ático, entorno) vão para o log e o cartão da
   comparação.
@@ -370,6 +387,7 @@ olha; as paredes a até 45° dela formam a fachada principal.
 | `confortimetro/config.py` | Esquema de configuração. |
 | `confortimetro/results/` | Pós-processamento e planilhas. |
 | `confortimetro/etiquetagem/` | Etiquetagem INI-C: tabelas, modelos real/referência e nota. |
+| `confortimetro/etiquetagem/relatorio/` | Planilha do resultado da etiquetagem (`exportar_planilha`). |
 
 ## Detecção do EnergyPlus
 

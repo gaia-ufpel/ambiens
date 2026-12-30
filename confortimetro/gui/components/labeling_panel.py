@@ -30,7 +30,8 @@ def zb_label(zb: int) -> str:
 
 class LabelingPanel(ttk.Frame):
     """Arquivos, APP e opções da INI-C. `get_options` e `set_options` usam o
-    formato de `EtiquetagemRun` (`tipologia`, `uso`, `modo`, `zb`, `fachada`)."""
+    formato de `EtiquetagemRun` (`tipologia`, `uso`, `modo`, `zb`, `fachada`,
+    `planilha`, `planilha_series`)."""
 
     def __init__(self, parent, on_idf_changed=None):
         super().__init__(parent, style="Surface.TFrame", padding=SPACE[3])
@@ -75,7 +76,29 @@ class LabelingPanel(ttk.Frame):
                        "EnergyPlus. Ao terminar, o grupo abre na comparação com a "
                        "classe. " + norma.AVISO_ESTIMATIVA).grid(
             row=6, column=0, columnspan=4, padx=SPACE[1], sticky="w")
+
+        output = self._section(body, "Resultado")
+        # Marcada por padrão: a planilha sem série tem poucos KB.
+        self.spreadsheet = tk.BooleanVar(value=True)
+        self.chk_spreadsheet = ttk.Checkbutton(
+            output, text="Gerar planilha do resultado (ETIQUETAGEM.xlsx)",
+            variable=self.spreadsheet, command=self._on_spreadsheet_changed,
+            style="Card.TCheckbutton")
+        self.chk_spreadsheet.grid(row=0, column=0, columnspan=4, padx=SPACE[1],
+                                  pady=(0, SPACE[1]), sticky="w")
+        Tooltip(self.chk_spreadsheet, "Resumo com a classe, cargas por zona do real e "
+                                      "da referência e, no híbrido, o PHOCT por zona. "
+                                      "Fica na pasta da primeira execução do grupo.")
+        self.hourly_series = tk.BooleanVar(value=False)
+        self.chk_hourly_series = ttk.Checkbutton(
+            output, text="Incluir a série horária de carga e temperatura operativa",
+            variable=self.hourly_series, style="Card.TCheckbutton")
+        self.chk_hourly_series.grid(row=1, column=0, columnspan=4, padx=SPACE[1],
+                                    pady=(0, SPACE[1]), sticky="w")
+        Tooltip(self.chk_hourly_series, "8760 linhas, três colunas por zona e modelo: "
+                                        "a planilha fica bem maior e demora mais a abrir.")
         self._on_typology_changed()
+        self._on_spreadsheet_changed()
 
     # ------------------------------------------------------------ layout
 
@@ -110,6 +133,9 @@ class LabelingPanel(ttk.Frame):
         self.cbx_facade.configure(
             state="readonly" if isinstance(tipo["paf"], tuple) else "disabled")
 
+    def _on_spreadsheet_changed(self):
+        self.chk_hourly_series.state(["!disabled"] if self.spreadsheet.get() else ["disabled"])
+
     # ------------------------------------------- callback do PathConfigPanel
 
     def on_idf_path_changed(self, path: str):
@@ -130,6 +156,8 @@ class LabelingPanel(ttk.Frame):
                   "zb": None if zb == ZB_AUTO else int(zb.split()[0])}
         if isinstance(norma.TIPOLOGIAS[tipologia]["paf"], tuple):
             opcoes["fachada"] = self.facade.get()
+        opcoes["planilha"] = bool(self.spreadsheet.get())
+        opcoes["planilha_series"] = opcoes["planilha"] and bool(self.hourly_series.get())
         return opcoes
 
     def set_options(self, opcoes: Optional[dict]):
@@ -142,6 +170,10 @@ class LabelingPanel(ttk.Frame):
         self.mode.set(MODES[opcoes.get("modo", "condicionado")])
         self.zb.set(zb_label(int(opcoes["zb"])) if opcoes.get("zb") else ZB_AUTO)
         self.facade.set(opcoes.get("fachada") or "N")
+        # Execução de antes da opção não tinha planilha: restaura desmarcada.
+        self.spreadsheet.set(bool(opcoes.get("planilha", False)))
+        self.hourly_series.set(bool(opcoes.get("planilha_series", False)))
+        self._on_spreadsheet_changed()
 
     def get_files(self):
         """`(idf, epw)` como digitados."""

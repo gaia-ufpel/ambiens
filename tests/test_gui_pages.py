@@ -825,5 +825,11 @@ def test_duplicar_execucao_do_grupo_abre_a_etiquetagem(window, tmp_path):
     assert window.labeling_panel.get_files()[0] == str(idf)
     assert window.labeling_panel.get_rooms() == ["SALA2"]
     assert window.labeling_panel.get_options() == {
-        "tipologia": "escritorio", "uso": "Escritório", "modo": "hibrido", "zb": 3}
+        "tipologia": "escritorio", "uso": "Escritório", "modo": "hibrido", "zb": 3,
+        # Execução de antes da opção: a planilha volta desmarcada.
+        "planilha": False, "planilha_series": False}
+    _settle(window)
+    assert window.labeling_panel.chk_spreadsheet.winfo_ismapped()
+    assert "disabled" in window.labeling_panel.chk_hourly_series.state()
     assert window.control_panel.get_name() == "Base (cópia)"
+

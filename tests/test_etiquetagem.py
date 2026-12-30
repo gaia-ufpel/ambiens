@@ -163,12 +163,17 @@ def test_painel_e_cartao_da_nota(tmp_path):
         apply_theme(root)
         panel = LabelingPanel(root)
         assert panel.get_options()["zb"] is None   # automática por padrão
-        opcoes = {"tipologia": "escritorio", "uso": "Escritório", "modo": "hibrido", "zb": 3}
+        # Planilha marcada por padrão; a série horária, não.
+        assert panel.get_options()["planilha"] is True
+        assert panel.get_options()["planilha_series"] is False
+        opcoes = {"tipologia": "escritorio", "uso": "Escritório", "modo": "hibrido", "zb": 3,
+                  "planilha": True, "planilha_series": True}
         # A config de uma execução do grupo traz mais chaves; só as da norma voltam.
         panel.set_options(dict(opcoes, papel="real", grupo="g"))
         assert panel.get_options() == opcoes
+        assert "disabled" not in panel.chk_hourly_series.state()
         varejo = {"tipologia": "varejo", "uso": "Comércio", "modo": "condicionado",
-                  "zb": None, "fachada": "NE"}
+                  "zb": None, "fachada": "NE", "planilha": False, "planilha_series": False}
         panel.set_options(varejo)
         assert panel.get_options() == varejo
         # Uso de outra tipologia não fica preso no combobox.
@@ -197,3 +202,4 @@ def test_painel_e_cartao_da_nota(tmp_path):
         assert "classe B" in comparison.labeling_title.cget("text")
     finally:
         root.destroy()
+
