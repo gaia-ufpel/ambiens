@@ -231,14 +231,12 @@ def recompute_run(run_path):
                             or os.path.join(run_path, 'modelo.idf'))
                 if not os.path.exists(idf_path) and os.path.exists(os.path.join(run_path, 'modelo.idf')):
                     idf_path = os.path.join(run_path, 'modelo.idf')
-                from confortimetro.idf import read_run_period, read_timesteps_per_hour
+                from confortimetro.idf import read_run_periods, read_timesteps_per_hour
                 from confortimetro.results.excel import summary_rooms_results_from_eso
 
-                start, end = read_run_period(idf_path)
-                ts = read_timesteps_per_hour(idf_path)
                 summary_rooms_results_from_eso(
-                    run_path, target_rooms, timesteps_per_hour=ts,
-                    start_date=start, end_date=end,
+                    run_path, target_rooms, timesteps_per_hour=read_timesteps_per_hour(idf_path),
+                    periods=read_run_periods(idf_path),
                 )
                 info = read_run(run_path)
 

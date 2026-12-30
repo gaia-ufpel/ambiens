@@ -14,7 +14,7 @@ import os
 import uuid
 
 from ..config import FIELD_LABELS, PORCENT2ADAPTATIVE, SimulationConfig, is_energy_path
-from ..idf.processor import (read_run_period, read_timesteps_per_hour,
+from ..idf.processor import (read_run_period, read_run_periods, read_timesteps_per_hour,
                              read_zone_names, rooms_without_people,
                              unwired_equipment, VALID_TIMESTEPS)
 from ..module_type import ModuleType
@@ -204,11 +204,16 @@ def validate(config: SimulationConfig, remote: bool = None):
 
 
 def period_of(idf_path: str) -> dict:
+    periods = read_run_periods(idf_path)
     start, end = read_run_period(idf_path)
-    days = (end - start).days
-    return {"inicio": start.strftime("%d/%m/%Y"),
-            "fim": (end - datetime.timedelta(days=1)).strftime("%d/%m/%Y"),
-            "dias": days, "passos_por_hora": read_timesteps_per_hour(idf_path)}
+    result = {"inicio": start.strftime("%d/%m/%Y"),
+              "fim": (end - datetime.timedelta(days=1)).strftime("%d/%m/%Y"),
+              "dias": sum((b - a).days for a, b in periods),
+              "passos_por_hora": read_timesteps_per_hour(idf_path)}
+    if len(periods) > 1:
+        result["runperiods"] = [f"{a:%d/%m/%Y} a {b - datetime.timedelta(days=1):%d/%m/%Y}"
+                                for a, b in periods]
+    return result
 
 
 def build_proposal(base: SimulationConfig, changes, runs_root: str, reason: str = "",

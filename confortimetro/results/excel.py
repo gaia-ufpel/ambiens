@@ -10,36 +10,50 @@ from confortimetro.results.writer import write_frames
 
 
 
-def run_period_offset(eso_path: str, variable_id: int) -> int:
-    """Quantos valores de `variable_id` o ESO grava antes do RunPeriod.
+def environment_counts(eso_path: str, variable_id: int) -> list:
+    """`[(ambiente, valores de variable_id)]` na ordem em que o ESO os grava.
 
     Cada ambiente simulado abre com um registro `1,<nome>,...`: primeiro os
-    `SizingPeriod:DesignDay` (com `Run Simulation for Sizing Periods`), depois
-    o RunPeriod. O aquecimento não é gravado. O RunPeriod é o último ambiente;
-    o deslocamento é a quantidade de valores da variável que vieram antes dele.
-    Contar valores da própria variável, e não carimbos de tempo, vale para
-    qualquer frequência de relatório.
+    de dimensionamento (`SizingPeriod:DesignDay`, com `Run Simulation for
+    Sizing Periods`), depois cada `RunPeriod`, na ordem do IDF. O aquecimento
+    não é gravado. Contar valores da própria variável, e não carimbos de tempo,
+    vale para qualquer frequência de relatório.
     """
     prefix = f"{variable_id},"
-    before = seen = 0
+    counts = []
     with open(eso_path, encoding="latin-1") as handle:
         for line in handle:
             if line.startswith("End of Data Dictionary"):
                 break
         for line in handle:
             if line.startswith("1,"):
-                before = seen
-            elif line.startswith(prefix):
-                seen += 1
+                counts.append([line.split(",")[1].strip(), 0])
+            elif line.startswith(prefix) and counts:
+                counts[-1][1] += 1
             elif line.startswith("End of Data"):
                 break
-    return before
+    return [tuple(item) for item in counts]
+
+
+def run_period_offset(eso_path: str, variable_id: int, run_periods: int = 1) -> int:
+    """Quantos valores de `variable_id` o ESO grava antes dos `run_periods`
+    últimos ambientes — os RunPeriod."""
+    counts = environment_counts(eso_path, variable_id)
+    return sum(count for _, count in counts[:max(len(counts) - run_periods, 0)])
+
 
 ELECTRICITY_TOTAL = "Energia elétrica total"
 ELECTRICITY_AC = "Energia elétrica AC"
 ELECTRICITY_FAN = "Energia elétrica ventilador"
 ELECTRICITY_OTHER = "Energia elétrica outros equipamentos"
 ELECTRICITY_LIGHTS = "Energia elétrica iluminação"
+
+
+def _period_dates(periods, minutes):
+    """Carimbos de cada RunPeriod: do fim do primeiro timestep à meia-noite final."""
+    step = pandas.Timedelta(minutes=minutes)
+    return [pandas.date_range(pandas.to_datetime(start) + step, end, freq=f"{minutes}min")
+            for start, end in periods]
 
 
 def _match_room(var, rooms):
@@ -89,18 +103,24 @@ def _add_electricity_columns(df, room):
     df[ELECTRICITY_TOTAL] = df[ac] + df[equipment] + df[lights]
 
 
-def summary_rooms_results_from_eso(output_path:str, rooms:list[str], timesteps_per_hour:int=6, start_date='2015-01-01', end_date='2016-1-1 T00:00', on_timing=None) -> dict[str, pandas.DataFrame]:
+def summary_rooms_results_from_eso(output_path:str, rooms:list[str], timesteps_per_hour:int=6, start_date='2015-01-01', end_date='2016-1-1 T00:00', on_timing=None, periods=None) -> dict[str, pandas.DataFrame]:
     """
     Resumo dos resultados de cada sala em um arquivo .xlsx a partir de um arquivo .eso
 
-    `timesteps_per_hour`, `start_date` e `end_date` descrevem o RunPeriod do IDF
-    simulado — a `Simulation` os lê do próprio arquivo. Os padrões só existem
-    para quem chama a função à mão sobre uma execução antiga.
+    `periods` lista os RunPeriod do IDF simulado, `[(início, fim exclusivo)]`
+    na ordem do arquivo (`read_run_periods`); a `Simulation` e o recompute os
+    leem do próprio IDF. Sem ele, um RunPeriod só, de `start_date` a
+    `end_date` — os padrões existem para quem chama a função à mão sobre uma
+    execução antiga. Cada RunPeriod é um ambiente do ESO e sai com as próprias
+    datas; os trechos ficam em sequência na planilha.
     """
     extraction_started = perf_counter()
     minutes = 60 // timesteps_per_hour
-    start_date = pandas.to_datetime(start_date) + pandas.Timedelta(minutes=minutes)
-    dates = pandas.Series(pandas.date_range(start_date, end_date, freq=f"{minutes}min"))
+    if not periods:
+        periods = [(start_date, end_date)]
+    period_dates = _period_dates(periods, minutes)
+    dates = pandas.Series(period_dates[0].append(period_dates[1:]) if len(period_dates) > 1
+                          else period_dates[0])
     eso_path = os.path.join(output_path, "eplusout.eso")
     eso = esoreader.read_from_path(eso_path)
     variables = eso.find_variable("")
@@ -112,9 +132,23 @@ def summary_rooms_results_from_eso(output_path:str, rooms:list[str], timesteps_p
             "confira as Output:Variable do IDF"
         )
     outdoor_id = eso.dd.index[outdoor_vars[0]]
-    # Todas as variáveis lidas aqui são de TimeStep: o deslocamento da
-    # temperatura externa vale para as da zona.
-    skipped_rows = run_period_offset(eso_path, outdoor_id)
+    # Todas as variáveis lidas aqui são de TimeStep: a contagem da temperatura
+    # externa por ambiente vale para as da zona.
+    counts = environment_counts(eso_path, outdoor_id)
+    if len(counts) < len(periods):
+        raise ValueError(
+            f"O IDF tem {len(periods)} RunPeriod, mas o eplusout.eso só traz "
+            f"{len(counts)} ambiente(s) simulado(s). Simulação truncada?")
+    run_counts = counts[len(counts) - len(periods):]
+    for (name, count), (start, end), stamps in zip(run_counts, periods, period_dates):
+        if count != len(stamps):
+            raise ValueError(
+                f"O ambiente {name} do eplusout.eso tem {count} timesteps, mas o "
+                f"RunPeriod de {pandas.to_datetime(start):%d/%m/%Y} a "
+                f"{pandas.to_datetime(end) - pandas.Timedelta(days=1):%d/%m/%Y} tem "
+                f"{len(stamps)} (timesteps_per_hour={timesteps_per_hour}). Simulação "
+                "truncada ou IDF com outro RunPeriod/timestep.")
+    skipped_rows = sum(count for _, count in counts[:len(counts) - len(periods)])
     outdoor_data = eso.data[outdoor_id][skipped_rows:]
 
     room_vars = {room: [] for room in rooms}
@@ -143,7 +177,7 @@ def summary_rooms_results_from_eso(output_path:str, rooms:list[str], timesteps_p
             raise ValueError(
                 f"Resultados da sala {room} têm {len(outdoor_data)} linhas, mas o período "
                 f"esperado tem {len(dates)} (timesteps_per_hour={timesteps_per_hour}, "
-                f"{start_date} a {end_date}). Simulação truncada ou IDF com outro "
+                f"{len(periods)} RunPeriod). Simulação truncada ou IDF com outro "
                 "RunPeriod/timestep."
             )
 
@@ -161,7 +195,7 @@ def summary_rooms_results_from_eso(output_path:str, rooms:list[str], timesteps_p
             raise ValueError(
                 f"Resultados da sala {room} têm {len(df)} linhas, mas o período "
                 f"esperado tem {len(dates)} (timesteps_per_hour={timesteps_per_hour}, "
-                f"{start_date} a {end_date}). Simulação truncada ou IDF com outro "
+                f"{len(periods)} RunPeriod). Simulação truncada ou IDF com outro "
                 "RunPeriod/timestep."
             )
 

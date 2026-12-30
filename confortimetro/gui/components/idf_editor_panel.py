@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 from ..theme import COLORS, SPACE, RoundedButton, Tooltip, icon, scrollable, toast
 from confortimetro.idf import (
-    describe_changes, PEOPLE_METHODS, PEOPLE_METHOD_FIELD, read_people, read_run_period,
+    describe_changes, PEOPLE_METHODS, PEOPLE_METHOD_FIELD, read_people, read_run_periods,
     read_timesteps_per_hour,
 )
 from confortimetro.idf.processor import PEOPLE_FIELDS, VALID_TIMESTEPS
@@ -209,7 +209,8 @@ class IDFEditorPanel(ttk.Frame):
             except ValueError:
                 pending = None
         self.idf_path = idf_path
-        start, end = read_run_period(idf_path)
+        # O editor mexe no primeiro RunPeriod (`("RunPeriod", 0)` em get_updates).
+        start, end = read_run_periods(idf_path)[0]
         # O fim guardado é exclusivo; o usuário edita o último dia simulado.
         self._loaded = {
             "start": start.strftime("%d/%m/%Y"),

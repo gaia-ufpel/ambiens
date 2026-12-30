@@ -130,8 +130,8 @@ def test_recompute_extrai_de_eplusout_eso(tmp_path, monkeypatch):
 
     called_with = []
 
-    def mock_extract(output_path, rooms, timesteps_per_hour=6, start_date=None, end_date=None):
-        called_with.append((output_path, rooms, timesteps_per_hour, start_date, end_date))
+    def mock_extract(output_path, rooms, timesteps_per_hour=6, periods=None):
+        called_with.append((output_path, rooms, timesteps_per_hour, periods))
         for room in rooms:
             _room_dataframe().to_excel(os.path.join(output_path, f"{room}.xlsx"), index=False)
 
@@ -174,8 +174,8 @@ def test_recompute_recupera_planilha_corrompida_se_eso_existe(tmp_path, monkeypa
 
     called_with = []
 
-    def mock_extract(output_path, rooms, timesteps_per_hour=6, start_date=None, end_date=None):
-        called_with.append((output_path, rooms, timesteps_per_hour, start_date, end_date))
+    def mock_extract(output_path, rooms, timesteps_per_hour=6, periods=None):
+        called_with.append((output_path, rooms, timesteps_per_hour, periods))
         for room in rooms:
             _room_dataframe().to_excel(os.path.join(output_path, f"{room}.xlsx"), index=False)
 

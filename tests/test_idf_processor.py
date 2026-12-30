@@ -80,3 +80,36 @@ def test_zona_sem_people_e_barrada():
     idf = "examples/idf/FAURB/FAURB_PTHP_ENTORNO.idf"
     problems = rooms_without_people(idf, ["ATELIE1", "COPA"])
     assert len(problems) == 1 and "PEOPLE_COPA" in problems[0]
+
+
+def test_periodo_da_tela_tira_os_outros_runperiod(monkeypatch):
+    # Os RunPeriod extras rodariam junto e iriam para a planilha (#36).
+    first, second, third = (SimpleNamespace(Name=f"RP{i}") for i in (1, 2, 3))
+    removed = []
+
+    class FakeIDF:
+        idfobjects = {"RunPeriod": [first, second, third], "Timestep": []}
+
+        def removeidfobject(self, obj):
+            removed.append(obj)
+            self.idfobjects["RunPeriod"].remove(obj)
+
+    monkeypatch.setattr(IDFProcessor, "_setup_eppy", lambda self: None)
+    configs = SimpleNamespace(run_period_start="2015-03-01", run_period_end=None,
+                              timesteps_per_hour=None)
+    idf = FakeIDF()
+    IDFProcessor(configs)._apply_run_period(idf)
+    assert removed == [second, third]
+    assert idf.idfobjects["RunPeriod"] == [first]
+    assert (first.Begin_Month, first.Begin_Day_of_Month) == (3, 1)
+
+
+def test_sem_periodo_na_tela_os_runperiod_ficam(monkeypatch):
+    runs = [SimpleNamespace(Name="RP1"), SimpleNamespace(Name="RP2")]
+    idf = SimpleNamespace(idfobjects={"RunPeriod": list(runs), "Timestep": []},
+                          removeidfobject=lambda obj: pytest.fail("não devia remover"))
+    monkeypatch.setattr(IDFProcessor, "_setup_eppy", lambda self: None)
+    configs = SimpleNamespace(run_period_start=None, run_period_end=None,
+                              timesteps_per_hour=None)
+    IDFProcessor(configs)._apply_run_period(idf)
+    assert idf.idfobjects["RunPeriod"] == runs
