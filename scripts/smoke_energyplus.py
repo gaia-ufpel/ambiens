@@ -24,7 +24,7 @@ def main():
     source = ROOT / "examples" / "idf" / "FAURB" / "FAURB_PTHP_ENTORNO.idf"
     model = work / "smoke.idf"
     output = work / "run"
-    # Uma semana com dias úteis; os dois primeiros dias são descartados na extração.
+    # Uma semana com dias úteis.
     write_idf_fields(str(source), str(model), {
         ("RunPeriod", 0): {1: "1", 2: "5", 3: "2015", 4: "1", 5: "11", 6: "2015", 7: "Monday"},
     })

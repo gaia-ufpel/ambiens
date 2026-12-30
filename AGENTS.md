@@ -68,8 +68,10 @@ saídas e diagnóstico de erros.
   git; trocou um PDF, rode `scripts/extrair_normas.py`. Mudou a etiquetagem,
   atualize a seção "O que o Ambiens implementa" do guia.
 - O período e o passo do pós-processamento vêm do `RunPeriod` e do `Timestep`
-  do IDF (`read_run_period`, `read_timesteps_per_hour`); o descarte inicial é de
-  dois dias de aquecimento, proporcional ao timestep.
+  do IDF (`read_run_period`, `read_timesteps_per_hour`). Do ESO fica só o último
+  ambiente, o RunPeriod (`excel.run_period_offset`): as linhas antes dele são
+  dos `SizingPeriod:DesignDay`, não de aquecimento, e o número delas muda com o
+  modelo.
 
 ## Interface gráfica (Tkinter)
 

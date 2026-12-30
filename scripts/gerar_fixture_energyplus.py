@@ -1,9 +1,8 @@
 """Regera tests/fixtures/energyplus_real com uma simulação curta e real.
 
 Roda o EnergyPlus 9.4 sobre o modelo FAURB, só com ATELIE1, de 5 a 8 de
-janeiro de 2015. Os quatro dias viram linhas da planilha: o "descarte de
-aquecimento" do pós-processamento cai nos dois SizingPeriod:DesignDay que o
-ESO traz antes do RunPeriod. Guarda as saídas que os testes de contrato leem
+janeiro de 2015. Os quatro dias viram linhas da planilha; o ESO traz antes
+deles os dois SizingPeriod:DesignDay do modelo, que a extração descarta. Guarda as saídas que os testes de contrato leem
 (o ESO só com a zona e o ambiente externo) e um MANIFESTO.json com a origem.
 
     .venv/bin/python scripts/gerar_fixture_energyplus.py

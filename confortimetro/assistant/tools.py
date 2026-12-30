@@ -691,7 +691,7 @@ class Toolbox:
                 avisos.append(f"{execucao} não tem o relatório {report}.")
             else:
                 result["relatorio_anual"] = {
-                    "periodo": "todo o período simulado (sem os dias de aquecimento)",
+                    "periodo": "todo o RunPeriod simulado",
                     "total_kwh": annual,
                     "pico_aquecimento_w": pick("Peak Heating Sensible Heat Gain Components"),
                     "pico_resfriamento_w": pick("Peak Cooling Sensible Heat Gain Components")}

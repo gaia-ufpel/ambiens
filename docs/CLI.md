@@ -44,8 +44,7 @@ Para verificar o pipeline inteiro sem executar o ano completo:
 ```
 
 O script copia o IDF de exemplo para um diretório temporário próprio, reduz o
-`RunPeriod` a 5–11 de janeiro de 2015 (incluindo dias úteis após os dois dias
-descartados no pós-processamento), seleciona só `ATELIE1`, valida a configuração
+`RunPeriod` a 5–11 de janeiro de 2015 (uma semana com dias úteis), seleciona só `ATELIE1`, valida a configuração
 e roda o CLI. Ao terminar, confere `eplusout.end`, ausência de erros fatais no
 `eplusout.err`, as planilhas e a configuração salva. O caminho da execução é
 impresso na saída; cada chamada usa uma pasta nova. Para conferir apenas a
@@ -217,8 +216,10 @@ referência. Erros de validação abortam antes da simulação com
 
 O intervalo de simulação (`RunPeriod`) e `timesteps_per_hour` vêm do IDF, e o
 pós-processamento os relê de lá (`read_run_period`, `read_timesteps_per_hour`)
-para carimbar as datas — modelos de outro ano ou com outro passo funcionam. O
-descarte inicial é de dois dias de aquecimento, proporcional ao timestep.
+para carimbar as datas — modelos de outro ano ou com outro passo funcionam. Do
+`eplusout.eso` fica só o último ambiente simulado, o RunPeriod: os
+`SizingPeriod:DesignDay` que vêm antes, quantos forem, saem fora
+(`run_period_offset`). O aquecimento (warmup) o EnergyPlus não grava.
 
 ## 7. Saídas em `output_path`
 

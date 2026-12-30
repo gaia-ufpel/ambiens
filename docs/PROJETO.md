@@ -226,8 +226,8 @@ de outra fonte não funciona sem adaptação.
 | `ATELIE1_SPLIT.xlsx` | Abas `VERAO`, `INVERNO`, `DIAS_VERAO`, `DIAS_INVERNO` (só horas ocupadas). |
 
 Premissas fixas do pós-processamento (`confortimetro/results/`): ano **2015**,
-**6 timesteps por hora**, descarte das primeiras **288 linhas** (2 dias de
-aquecimento) e períodos-alvo em `TARGET_PERIODS`. O recorte sazonal é hardcoded
+**6 timesteps por hora**, só o RunPeriod do ESO (os design days que vêm antes
+saem fora) e períodos-alvo em `TARGET_PERIODS`. O recorte sazonal é hardcoded
 na zona `ATELIE1`; se ela não está em `rooms`, a etapa é pulada com aviso na
 fila de mensagens.
 
