@@ -1,0 +1,20 @@
+{
+  "gerado_em": "2026-12-30T19:55:52+00:00",
+  "energyplus": "9.4",
+  "plataforma": "Linux",
+  "modelo": "examples/idf/FAURB/FAURB_PTHP_ENTORNO.idf",
+  "clima": "examples/epw/BRA_RS_Camaqua.869890_INMET.epw",
+  "run_period": "2015-01-05 a 2015-01-08",
+  "zona": "ATELIE1",
+  "module_type": "COMPLETE",
+  "arquivos": [
+    "eplusout.eso",
+    "eplusout.err",
+    "eplusout.end",
+    "eplustbl.csv",
+    "ATELIE1.xlsx",
+    "ESTATISTICAS.xlsx",
+    "configs.json",
+    "modelo.idf"
+  ]
+}

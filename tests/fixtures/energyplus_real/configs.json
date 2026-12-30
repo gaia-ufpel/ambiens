@@ -1,0 +1,43 @@
+{
+  "met_as_watts": 125.496,
+  "_idf_path": "modelo.idf",
+  "_met": 1.2,
+  "epw_path": "",
+  "output_path": "",
+  "energy_path": "",
+  "rooms": [
+    "ATELIE1"
+  ],
+  "pmv_upperbound": 0.5,
+  "pmv_lowerbound": -0.5,
+  "co2_limit": 900.0,
+  "max_vel": 1.2,
+  "adaptative_bound": 2.5,
+  "temp_ac_min": 18.0,
+  "temp_ac_max": 30.0,
+  "wme": 0.0,
+  "clo_max": 1.0,
+  "clo_min": 0.5,
+  "clo_delta": 0.1,
+  "clo_priority": true,
+  "runs_root_path": "",
+  "input_path": "",
+  "expanded_idf_path": "",
+  "source_idf_path": "",
+  "idf_filename": "modelo.idf",
+  "temp_open_window_bound": 3.0,
+  "air_speed_delta": 0.15,
+  "pmv_comfort_bound": 0.2,
+  "module_type": "COMPLETE",
+  "ignore_missing_equipment": false,
+  "code_version": {
+    "versao": "0.11.0",
+    "commit": "87e478a",
+    "alteracoes_locais": false
+  },
+  "run_period_start": null,
+  "run_period_end": null,
+  "timesteps_per_hour": null,
+  "nome": null,
+  "etiquetagem": null
+}
