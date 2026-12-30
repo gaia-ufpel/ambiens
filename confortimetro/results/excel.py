@@ -8,9 +8,32 @@ import esoreader
 import pandas
 from confortimetro.results.writer import write_frames
 
-# Dias de aquecimento que o EnergyPlus escreve no .eso antes do período
-# simulado. Em 6 timesteps por hora davam as 288 linhas descartadas à mão.
-WARMUP_DAYS = 2
+
+
+def run_period_offset(eso_path: str, variable_id: int) -> int:
+    """Quantos valores de `variable_id` o ESO grava antes do RunPeriod.
+
+    Cada ambiente simulado abre com um registro `1,<nome>,...`: primeiro os
+    `SizingPeriod:DesignDay` (com `Run Simulation for Sizing Periods`), depois
+    o RunPeriod. O aquecimento não é gravado. O RunPeriod é o último ambiente;
+    o deslocamento é a quantidade de valores da variável que vieram antes dele.
+    Contar valores da própria variável, e não carimbos de tempo, vale para
+    qualquer frequência de relatório.
+    """
+    prefix = f"{variable_id},"
+    before = seen = 0
+    with open(eso_path, encoding="latin-1") as handle:
+        for line in handle:
+            if line.startswith("End of Data Dictionary"):
+                break
+        for line in handle:
+            if line.startswith("1,"):
+                before = seen
+            elif line.startswith(prefix):
+                seen += 1
+            elif line.startswith("End of Data"):
+                break
+    return before
 
 ELECTRICITY_TOTAL = "Energia elétrica total"
 ELECTRICITY_AC = "Energia elétrica AC"
@@ -76,10 +99,10 @@ def summary_rooms_results_from_eso(output_path:str, rooms:list[str], timesteps_p
     """
     extraction_started = perf_counter()
     minutes = 60 // timesteps_per_hour
-    warmup_rows = WARMUP_DAYS * 24 * timesteps_per_hour
     start_date = pandas.to_datetime(start_date) + pandas.Timedelta(minutes=minutes)
     dates = pandas.Series(pandas.date_range(start_date, end_date, freq=f"{minutes}min"))
-    eso = esoreader.read_from_path(os.path.join(output_path, "eplusout.eso"))
+    eso_path = os.path.join(output_path, "eplusout.eso")
+    eso = esoreader.read_from_path(eso_path)
     variables = eso.find_variable("")
 
     outdoor_vars = eso.find_variable("Site Outdoor Air Drybulb Temperature")
@@ -88,7 +111,11 @@ def summary_rooms_results_from_eso(output_path:str, rooms:list[str], timesteps_p
             "Variável 'Site Outdoor Air Drybulb Temperature' não encontrada no eplusout.eso; "
             "confira as Output:Variable do IDF"
         )
-    outdoor_data = eso.data[eso.dd.index[outdoor_vars[0]]][warmup_rows:]
+    outdoor_id = eso.dd.index[outdoor_vars[0]]
+    # Todas as variáveis lidas aqui são de TimeStep: o deslocamento da
+    # temperatura externa vale para as da zona.
+    skipped_rows = run_period_offset(eso_path, outdoor_id)
+    outdoor_data = eso.data[outdoor_id][skipped_rows:]
 
     room_vars = {room: [] for room in rooms}
     for variable in variables:
@@ -104,7 +131,7 @@ def summary_rooms_results_from_eso(output_path:str, rooms:list[str], timesteps_p
         }
         for variable in room_vars[room]:
             col_name = f"{variable[1]}:{variable[2]}" if variable[1] else variable[2]
-            room_cols[col_name] = eso.data[eso.dd.index[variable]][warmup_rows:]
+            room_cols[col_name] = eso.data[eso.dd.index[variable]][skipped_rows:]
 
         if len(room_cols) <= 2:
             raise ValueError(

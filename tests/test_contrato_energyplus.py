@@ -22,7 +22,7 @@ from confortimetro.control import motivos
 from confortimetro.idf import read_run_period, read_timesteps_per_hour
 from confortimetro.results import series, tabular
 from confortimetro.results.compare import recompute_run
-from confortimetro.results.excel import WARMUP_DAYS
+from confortimetro.results.excel import run_period_offset, summary_rooms_results_from_eso
 
 FIXTURE = Path(__file__).parent / "fixtures" / "energyplus_real"
 ROOM = "ATELIE1"
@@ -85,21 +85,55 @@ def test_fixture_veio_do_energyplus_9_4(tmp_path):
     assert "**  Fatal  **" not in (run / "eplusout.err").read_text(encoding="latin-1")
 
 
-def test_descarte_inicial_sao_os_design_days_do_eso(tmp_path):
-    """`WARMUP_DAYS` descarta as linhas dos SizingPeriod:DesignDay, não do RunPeriod.
+def _eso_with_design_days(source: Path, target: Path, design_days: list):
+    """Reescreve o ESO com outros ambientes antes do RunPeriod.
 
-    O FAURB tem dois design days (inverno e verão) de um dia cada; é isso que
-    faz o descarte fixo de dois dias acertar. Modelo com outro número de design
-    days não alinha: a extração falha pela contagem de linhas.
+    `design_days` lista os índices dos design days originais (0 inverno,
+    1 verão), na ordem desejada; repetir um índice duplica o ambiente.
     """
+    with open(source, encoding="latin-1") as handle:
+        lines = handle.readlines()
+    end = lines.index("End of Data Dictionary\n") + 1
+    blocks, tail = [], []
+    for line in lines[end:]:
+        if line.startswith("1,"):
+            blocks.append([line])
+        elif line.startswith("End of Data") or not line.split(",", 1)[0].isdigit():
+            tail.append(line)
+        else:
+            blocks[-1].append(line)
+    *sizing, run = blocks
+    body = [line for index in design_days for line in sizing[index]] + run
+    with open(target, "w", encoding="latin-1") as handle:
+        handle.writelines(lines[:end] + body + tail)
+
+
+def test_eso_real_traz_design_days_antes_do_runperiod(tmp_path):
+    """O que o ESO grava antes do RunPeriod são os SizingPeriod:DesignDay."""
     run = _copy_run(tmp_path, {"eplusout.eso", "modelo.idf"})
     environments = _eso_environments(run / "eplusout.eso")
+    assert list(environments) == ["CAMAQUA_INVERNO", "CAMAQUA_VERAO", "RUN"]
     steps = read_timesteps_per_hour(str(run / "modelo.idf"))
-    run_period = environments.pop("RUN")
-
-    assert sum(environments.values()) == WARMUP_DAYS * 24 * steps
     start, end = read_run_period(str(run / "modelo.idf"))
-    assert run_period == (end - start) / pandas.Timedelta(minutes=60 // steps)
+    assert environments["RUN"] == (end - start) / pandas.Timedelta(minutes=60 // steps)
+    # id 7 é a Site Outdoor Air Drybulb Temperature (TimeStep): 2 design days de 24 h.
+    assert run_period_offset(str(run / "eplusout.eso"), 7) == 2 * 24 * steps
+
+
+@pytest.mark.parametrize("design_days", [[], [1], [0, 1], [0, 1, 1]],
+                         ids=["sem", "um", "dois", "tres"])
+def test_extracao_independe_do_numero_de_design_days(tmp_path, real, design_days):
+    """A extração fica com o RunPeriod qualquer que seja o número de design days (#32)."""
+    run = _copy_run(tmp_path, {"eplusout.eso", "modelo.idf"})
+    _eso_with_design_days(run / "eplusout.eso", run / "eplusout.eso", design_days)
+    start, end = read_run_period(str(run / "modelo.idf"))
+
+    frames = summary_rooms_results_from_eso(
+        str(run), [ROOM], timesteps_per_hour=read_timesteps_per_hour(str(run / "modelo.idf")),
+        start_date=start, end_date=end)
+
+    pandas.testing.assert_frame_equal(frames[ROOM].reset_index(drop=True), real,
+                                      check_dtype=False)
 
 
 def test_recompute_do_eso_real_reproduz_a_execucao(tmp_path, real):

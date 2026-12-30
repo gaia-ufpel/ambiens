@@ -210,5 +210,5 @@ fixa; aqui a figura persiste e só os dados mudam.
 **Por que blocos por número de timesteps e não por tempo?** Garante descer até 1 timestep
 e independe do `Timestep` do IDF (4, 6, 12 por hora).
 
-**E os dois dias de aquecimento?** Já descartados no pós-processamento; a série só tem o
+**E os design days do ESO?** Já descartados no pós-processamento; a série só tem o
 período válido.
