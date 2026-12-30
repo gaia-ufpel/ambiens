@@ -20,7 +20,7 @@ from confortimetro.results import (
 )
 from confortimetro.config import SimulationConfig
 from confortimetro.module_type import ModuleType
-from confortimetro.idf import IDFProcessor, read_run_period, read_timesteps_per_hour
+from confortimetro.idf import IDFProcessor, read_run_periods, read_timesteps_per_hour
 
 EnergyPlusAPI = None
 
@@ -358,11 +358,10 @@ class Simulation:
             self._say(q, "Extraindo resultados...")
             # O período e o passo vêm do IDF simulado: com valores fixos, um
             # modelo de outro ano ou outro timestep sairia com datas erradas.
-            start, end = read_run_period(self.configs.idf_path)
             frames = self._timed("Extração ESO e Excel por sala", summary_rooms_results_from_eso,
                 self.configs.output_path, self.configs.rooms,
                 timesteps_per_hour=read_timesteps_per_hour(self.configs.idf_path),
-                start_date=start, end_date=end, on_timing=self._record_time)
+                periods=read_run_periods(self.configs.idf_path), on_timing=self._record_time)
             self._say(q, "Resultados extraidos com sucesso!")
             
             if self._stopped(q):

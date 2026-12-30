@@ -504,26 +504,48 @@ def read_timesteps_per_hour(idf_path: str, default: int = 6) -> int:
         return default
 
 
-def read_run_period(idf_path: str, default_year: int = 2015):
-    """Início e fim do `RunPeriod`, como `(datetime, datetime)`.
-
-    O fim é exclusivo — a meia-noite do dia seguinte —, que é como o
-    pós-processamento numera os carimbos de tempo.
-    """
-    objects = _idf_objects(idf_path, "RunPeriod")
-    if not objects or len(objects[0]) < 7:
-        return (datetime(default_year, 1, 1), datetime(default_year + 1, 1, 1))
-
+def _run_period_dates(fields, default_year):
     # Campos: nome, mês e dia iniciais, ano inicial, mês e dia finais, ano final.
-    _, begin_month, begin_day, begin_year, end_month, end_day, end_year = objects[0][:7]
-    try:
-        begin_year = int(begin_year) if begin_year else default_year
-        end_year = int(end_year) if end_year else begin_year
-        start = datetime(begin_year, int(begin_month), int(begin_day))
-        end = datetime(end_year, int(end_month), int(end_day)) + timedelta(days=1)
-    except ValueError:
-        return (datetime(default_year, 1, 1), datetime(default_year + 1, 1, 1))
-    return (start, end)
+    _, begin_month, begin_day, begin_year, end_month, end_day, end_year = fields[:7]
+    begin_year = int(begin_year) if begin_year else default_year
+    end_year = int(end_year) if end_year else begin_year
+    start = datetime(begin_year, int(begin_month), int(begin_day))
+    end = datetime(end_year, int(end_month), int(end_day)) + timedelta(days=1)
+    return start, end
+
+
+def read_run_periods(idf_path: str, default_year: int = 2015) -> list:
+    """Cada `RunPeriod` do IDF, na ordem do arquivo, como `(início, fim)`.
+
+    É a ordem em que o EnergyPlus os simula e grava no ESO. O fim é exclusivo
+    — a meia-noite do dia seguinte —, que é como o pós-processamento numera os
+    carimbos de tempo. Sem RunPeriod legível, o ano inteiro de `default_year`.
+    """
+    periods = []
+    for fields in _idf_objects(idf_path, "RunPeriod"):
+        if len(fields) < 7:
+            continue
+        try:
+            periods.append(_run_period_dates(fields, default_year))
+        except ValueError:
+            continue
+    return periods or [(datetime(default_year, 1, 1), datetime(default_year + 1, 1, 1))]
+
+
+def read_run_period(idf_path: str, default_year: int = 2015):
+    """Menor início e maior fim entre os `RunPeriod`, como `(datetime, datetime)`.
+
+    Com um RunPeriod é ele mesmo. Com mais de um, o intervalo que os contém,
+    só para mostrar: pode ter buracos, e quem precisa dos trechos (extração,
+    contagem de dias) usa `read_run_periods`.
+    """
+    periods = read_run_periods(idf_path, default_year)
+    return min(start for start, _ in periods), max(end for _, end in periods)
+
+
+def run_period_days(idf_path: str) -> int:
+    """Dias simulados somando todos os RunPeriod."""
+    return sum((end - start).days for start, end in read_run_periods(idf_path))
 
 
 #: Variáveis de saída que o Ambiens acrescenta ao IDF (as planilhas dependem delas).
@@ -628,7 +650,8 @@ def describe_changes(configs) -> List[str]:
     if start or end:
         lines.append("Período da simulação: "
                      f"{start.strftime('%d/%m/%Y') if start else 'do IDF'} a "
-                     f"{end.strftime('%d/%m/%Y') if end else 'do IDF'}.")
+                     f"{end.strftime('%d/%m/%Y') if end else 'do IDF'} "
+                     "(os outros RunPeriod do IDF, se houver, saem).")
     if getattr(configs, "timesteps_per_hour", None):
         lines.append(f"Passos por hora: {configs.timesteps_per_hour}.")
     return lines
@@ -755,6 +778,10 @@ class IDFProcessor:
         steps = getattr(self.configs, "timesteps_per_hour", None)
         if (start or end) and idf.idfobjects.get("RunPeriod"):
             run_period = idf.idfobjects["RunPeriod"][0]
+            # O período da tela é o que se quer simular: os outros RunPeriod
+            # do IDF rodariam junto e iriam para a planilha.
+            for extra in list(idf.idfobjects["RunPeriod"][1:]):
+                idf.removeidfobject(extra)
             if start:
                 run_period.Begin_Month = start.month
                 run_period.Begin_Day_of_Month = start.day

@@ -551,10 +551,10 @@ class SimulationsPanel(ttk.Frame):
         if text:
             return text
         try:
-            from confortimetro.idf import read_run_period
+            from confortimetro.idf import read_run_periods
             idf = os.path.join(run.get("path", ""), "modelo.idf")
-            start, end = read_run_period(idf)
-            return f"{start:%d/%m/%Y} a {(end - datetime.timedelta(days=1)):%d/%m/%Y}"
+            return "; ".join(f"{start:%d/%m/%Y} a {(end - datetime.timedelta(days=1)):%d/%m/%Y}"
+                             for start, end in read_run_periods(idf))
         except Exception:
             return "consulte o IDF"
 

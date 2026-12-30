@@ -136,6 +136,77 @@ def test_extracao_independe_do_numero_de_design_days(tmp_path, real, design_days
                                       check_dtype=False)
 
 
+def _eso_split_run(source: Path, target: Path, day: int, reverse=False):
+    """Parte o RunPeriod do ESO em dois ambientes, como um IDF com dois RunPeriod.
+
+    O segundo ambiente (`RP2`) começa no primeiro timestep de `day` de janeiro;
+    o registro `1,` dele é cópia do `1,RUN,...` com outro nome. Com `reverse`, o
+    segundo trecho vem antes do primeiro, como um IDF que lista julho antes de
+    janeiro.
+    """
+    with open(source, encoding="latin-1") as handle:
+        lines = handle.readlines()
+    end = lines.index("End of Data Dictionary\n") + 1
+    run_at = next(i for i in range(end, len(lines)) if lines[i].startswith("1,RUN,"))
+    split_at = next(i for i in range(run_at, len(lines))
+                    if lines[i].startswith("2,")
+                    and [f.strip() for f in lines[i].split(",")[2:4]] == ["1", str(day)])
+    tail_at = next(i for i in range(split_at, len(lines))
+                   if not lines[i].split(",", 1)[0].isdigit())
+    first = lines[run_at:split_at]
+    second = [lines[run_at].replace("1,RUN,", "1,RP2,", 1)] + lines[split_at:tail_at]
+    if reverse:
+        first, second = [second[0].replace("1,RP2,", "1,RUN,", 1)] + second[1:], \
+            [first[0].replace("1,RUN,", "1,RP2,", 1)] + first[1:]
+    with open(target, "w", encoding="latin-1") as handle:
+        handle.writelines(lines[:run_at] + first + second + lines[tail_at:])
+
+
+def test_dois_runperiod_saem_com_as_datas_de_cada_um(tmp_path, real):
+    """Cada RunPeriod do IDF é um ambiente do ESO e leva as próprias datas (#36)."""
+    run = _copy_run(tmp_path, {"eplusout.eso", "modelo.idf"})
+    _eso_split_run(run / "eplusout.eso", run / "eplusout.eso", day=7)
+    assert list(_eso_environments(run / "eplusout.eso")) == [
+        "CAMAQUA_INVERNO", "CAMAQUA_VERAO", "RUN", "RP2"]
+    periods = [(pandas.Timestamp("2015-01-05"), pandas.Timestamp("2015-01-07")),
+               (pandas.Timestamp("2015-01-07"), pandas.Timestamp("2015-01-09"))]
+
+    frames = summary_rooms_results_from_eso(str(run), [ROOM], timesteps_per_hour=6,
+                                            periods=periods)
+
+    pandas.testing.assert_frame_equal(frames[ROOM].reset_index(drop=True), real,
+                                      check_dtype=False)
+
+
+def test_runperiod_fora_de_ordem_cronologica(tmp_path, real):
+    """IDF com 7-8/1 antes de 5-6/1: datas e dados seguem a ordem do arquivo."""
+    run = _copy_run(tmp_path, {"eplusout.eso", "modelo.idf"})
+    _eso_split_run(run / "eplusout.eso", run / "eplusout.eso", day=7, reverse=True)
+    periods = [(pandas.Timestamp("2015-01-07"), pandas.Timestamp("2015-01-09")),
+               (pandas.Timestamp("2015-01-05"), pandas.Timestamp("2015-01-07"))]
+
+    frame = summary_rooms_results_from_eso(str(run), [ROOM], timesteps_per_hour=6,
+                                           periods=periods)[ROOM].reset_index(drop=True)
+
+    half = len(real) // 2
+    expected = pandas.concat([real.iloc[half:], real.iloc[:half]], ignore_index=True)
+    pandas.testing.assert_frame_equal(frame, expected, check_dtype=False)
+
+
+def test_runperiod_que_nao_bate_com_o_eso_e_recusado(tmp_path):
+    run = _copy_run(tmp_path, {"eplusout.eso", "modelo.idf"})
+    _eso_split_run(run / "eplusout.eso", run / "eplusout.eso", day=7)
+    periods = [(pandas.Timestamp("2015-01-05"), pandas.Timestamp("2015-01-07")),
+               (pandas.Timestamp("2015-01-07"), pandas.Timestamp("2015-01-10"))]
+
+    with pytest.raises(ValueError, match="RP2"):
+        summary_rooms_results_from_eso(str(run), [ROOM], timesteps_per_hour=6, periods=periods)
+    # RunPeriod a mais do que o ESO traz: o primeiro esperado cai num design day.
+    with pytest.raises(ValueError, match="CAMAQUA_VERAO"):
+        summary_rooms_results_from_eso(str(run), [ROOM], timesteps_per_hour=6,
+                                       periods=[periods[0]] * 3)
+
+
 def test_recompute_do_eso_real_reproduz_a_execucao(tmp_path, real):
     """O caminho que `test_compare` cobre com `"dummy eso"` e extrator falso."""
     run = _copy_run(tmp_path, {"eplusout.eso", "modelo.idf", "configs.json"})

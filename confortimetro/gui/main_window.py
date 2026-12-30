@@ -20,7 +20,7 @@ from confortimetro.config import SimulationConfig
 from confortimetro.module_type import ModuleType
 from confortimetro.drive import sync as drive_sync
 from confortimetro.idf import (apply_equipment_fixes, plan_equipment_fixes,
-                                read_run_period, read_zone_names, rooms_without_people,
+                                read_run_periods, read_zone_names, rooms_without_people,
                                 unwired_equipment,
                                 write_idf_fields)
 from confortimetro.paths import app_data_path, new_run_path, runs_root
@@ -1320,12 +1320,16 @@ class MainWindow(tk.Tk):
         RunPeriod da execução."""
         from confortimetro.idf.processor import parse_iso_date
         try:
-            start, end = read_run_period(config.idf_path)
+            periods = read_run_periods(config.idf_path)
         except Exception:
             return
-        start = parse_iso_date(getattr(config, "run_period_start", None)) or start
-        end = parse_iso_date(getattr(config, "run_period_end", None)) or end
-        days = (end - start).days
+        start = parse_iso_date(getattr(config, "run_period_start", None))
+        end = parse_iso_date(getattr(config, "run_period_end", None))
+        if start or end:
+            # O período da tela substitui o primeiro RunPeriod e tira os outros.
+            days = ((end or periods[0][1]) - (start or periods[0][0])).days
+        else:
+            days = sum((b - a).days for a, b in periods)
         if days > 90:
             self.results_panel.append_warning(
                 f"Período de {days} dias: a simulação pode levar de dezenas de "

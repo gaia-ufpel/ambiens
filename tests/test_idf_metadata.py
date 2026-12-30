@@ -32,3 +32,29 @@ def test_valores_padrao_quando_o_arquivo_nao_serve(tmp_path):
 
     assert read_timesteps_per_hour(str(vazio)) == 6
     assert read_run_period(str(vazio)) == (datetime(2015, 1, 1), datetime(2016, 1, 1))
+
+
+def test_varios_runperiod_na_ordem_do_arquivo(tmp_path):
+    from confortimetro.idf import read_run_periods, run_period_days
+
+    idf = tmp_path / "dois.idf"
+    idf.write_text(
+        "RunPeriod,\n    julho,\n    7,\n    1,\n    2015,\n    7,\n    8,\n    2015;\n\n"
+        "RunPeriod,\n    janeiro,\n    1,\n    5,\n    2015,\n    1,\n    6,\n    2015;\n",
+        encoding="latin-1")
+
+    assert read_run_periods(str(idf)) == [
+        (datetime(2015, 7, 1), datetime(2015, 7, 9)),
+        (datetime(2015, 1, 5), datetime(2015, 1, 7)),
+    ]
+    # O período juntado vai do menor início ao maior fim; os dias, só os simulados.
+    assert read_run_period(str(idf)) == (datetime(2015, 1, 5), datetime(2015, 7, 9))
+    assert run_period_days(str(idf)) == 10
+
+
+def test_sem_runperiod_vale_o_ano(tmp_path):
+    from confortimetro.idf import read_run_periods
+
+    vazio = tmp_path / "vazio.idf"
+    vazio.write_text("Zone,\n    ATELIE1;\n", encoding="latin-1")
+    assert read_run_periods(str(vazio)) == [(datetime(2015, 1, 1), datetime(2016, 1, 1))]
