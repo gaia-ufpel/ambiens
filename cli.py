@@ -8,7 +8,7 @@ Uso:
 Etiquetagem da envoltória pela INI-C (modelos real e de referência; as APP
 são as `rooms` da configuração):
     python cli.py --config examples/config.json --inic condicionado \
-        --tipologia educacional --uso "Ensino superior" --zb 2
+        --tipologia educacional --uso "Ensino superior" --zb 2 --inic-planilha
 """
 
 import argparse
@@ -47,6 +47,12 @@ def parse_args(argv=None):
                              "(tipologias varejo e mercado).")
     parser.add_argument("--zb", type=int, choices=range(1, 9),
                         help="Zona bioclimática (padrão: a do local do EPW).")
+    parser.add_argument("--inic-planilha", action="store_true",
+                        help="Grava ETIQUETAGEM.xlsx com o resultado na primeira "
+                             "execução do grupo.")
+    parser.add_argument("--inic-planilha-series", action="store_true",
+                        help="Como --inic-planilha, com a série horária de carga e "
+                             "temperatura operativa (8760 linhas).")
     return parser.parse_args(argv)
 
 
@@ -132,6 +138,8 @@ def _etiquetagem(config, args):
     opcoes = {"tipologia": args.tipologia, "uso": uso, "modo": args.inic, "zb": zb}
     if args.fachada:
         opcoes["fachada"] = args.fachada
+    opcoes["planilha"] = bool(args.inic_planilha or args.inic_planilha_series)
+    opcoes["planilha_series"] = bool(args.inic_planilha_series)
     return EtiquetagemRun(config, opcoes, config.output_path)
 
 

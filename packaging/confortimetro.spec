@@ -51,6 +51,11 @@ datas += collect_data_files("googleapiclient",
 hiddenimports += ["googleapiclient.discovery", "googleapiclient.http",
                   "google_auth_oauthlib.flow", "google_auth_httplib2", "httplib2",
                   "google.oauth2.credentials"]
+# Planilha da etiquetagem: a fachada importa os adapters na hora de usar.
+hiddenimports += ["confortimetro.etiquetagem.relatorio",
+                  "confortimetro.etiquetagem.relatorio.adapters.resultado_json",
+                  "confortimetro.etiquetagem.relatorio.adapters.series_eso",
+                  "confortimetro.etiquetagem.relatorio.adapters.planilha_xlsx"]
 
 # Pacotes com dados/tabelas próprios que o analisador estático não enxerga.
 # esoreader é um módulo solto (não pacote); o PyInstaller o pega sozinho.

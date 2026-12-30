@@ -6,6 +6,7 @@ Cada modelo é uma execução comum do Ambiens no módulo somente EnergyPlus
 """
 
 import copy
+import logging
 import os
 from queue import Queue
 
@@ -16,6 +17,8 @@ from confortimetro.paths import new_run_path
 MODOS = {"condicionado": ("real", "referencia"),
          "hibrido": ("real", "real_vn", "referencia")}
 MODELO = "modelo_inic.idf"
+
+logger = logging.getLogger(__name__)
 
 
 def aquecimento(zb: int, idf_path: str) -> bool:
@@ -45,13 +48,18 @@ def zona_sugerida(epw_path: str, idf_path: str = None):
 class EtiquetagemRun:
     """Mesma interface de `Simulation` (`run(q)`, `stop()`, `stop_requested`).
 
-    `opcoes` = `{"tipologia", "uso", "modo", "zb"}` e, no varejo, `"fachada"`. Os modelos são gerados no
+    `opcoes` = `{"tipologia", "uso", "modo", "zb"}` e, no varejo, `"fachada"`;
+    `"planilha"` (e `"planilha_series"`) pede o `ETIQUETAGEM.xlsx` na primeira
+    execução. Os modelos são gerados no
     construtor, para um IDF que a etiquetagem não suporta falhar antes de
     qualquer simulação; `self.execucoes` diz onde cada papel vai rodar.
+    `exportador` troca `relatorio.exportar_planilha` (testes).
     """
 
-    def __init__(self, config, opcoes: dict, primeira: str = None):
+    def __init__(self, config, opcoes: dict, primeira: str = None, exportador=None):
         self.stop_requested = False
+        self.opcoes = dict(opcoes)
+        self._exportador = exportador
         self.simulation = None
         origem = config.source_idf_path or config.idf_path
         zonas = list(config.rooms or [])
@@ -112,7 +120,24 @@ class EtiquetagemRun:
                                       primeira.etiquetagem["idf_original"], self.avisos)
         avaliacao.gravar(resultado, self.execucoes.values())
         q.put(resumo(resultado))
+        if self.opcoes.get("planilha"):
+            self._planilha(q)
         q.put("EXIT")
+
+    def _planilha(self, q):
+        """Grava a planilha; falhar aqui não desfaz a nota, já gravada no JSON."""
+        exportar = self._exportador
+        if exportar is None:
+            from confortimetro.etiquetagem.relatorio import exportar_planilha as exportar
+        try:
+            caminho = exportar(self.primeira, self.execucoes,
+                               incluir_series=bool(self.opcoes.get("planilha_series")),
+                               uso=self.opcoes.get("uso"))
+        except Exception as erro:
+            logger.warning("Planilha da etiquetagem não gerada: %s", erro, exc_info=True)
+            q.put(f"WARNING INI-C: planilha do resultado não gerada: {erro}")
+            return
+        q.put(f"INI-C: planilha do resultado em {caminho}")
 
     def stop(self):
         self.stop_requested = True
