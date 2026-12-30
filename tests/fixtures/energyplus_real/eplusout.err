@@ -1,0 +1,299 @@
+Program Version,EnergyPlus, Version 9.4.0-998c4b761e, YMD=2026.12.30 16:54,
+   ** Warning ** Output:PreprocessorMessage="ExpandObjects" has the following Warning condition:
+   **   ~~~   ** Cannot find Energy+.idd as specified in Energy+.ini.
+   ** Warning ** Output:PreprocessorMessage="ExpandObjects" has the following Warning conditions:
+   **   ~~~   ** Since the Energy+.IDD file cannot be read no range or choice checking was
+   **   ~~~   ** performed.
+   ** Warning ** Output:PreprocessorMessage="ExpandObjects" has the following Warning conditions:
+   **   ~~~   ** Warning:  In HVACTemplate:System:DedicatedOutdoorAir "DOAS_RECEPCAO" there
+   **   ~~~   ** is heat recovery with no heating coil. The heat recovery heating mode will
+   **   ~~~   ** be controlled to not exceed the cooling setpoint.
+   ** Warning ** Output:PreprocessorMessage="ExpandObjects" has the following Warning conditions:
+   **   ~~~   ** Warning:  In HVACTemplate:System:DedicatedOutdoorAir "DOAS_SALA_AULA" there
+   **   ~~~   ** is heat recovery with no heating coil. The heat recovery heating mode will
+   **   ~~~   ** be controlled to not exceed the cooling setpoint.
+   ** Warning ** Output:PreprocessorMessage="ExpandObjects" has the following Warning conditions:
+   **   ~~~   ** Warning:  In HVACTemplate:System:DedicatedOutdoorAir "DOAS_SEC_LINSE" there
+   **   ~~~   ** is heat recovery with no heating coil. The heat recovery heating mode will
+   **   ~~~   ** be controlled to not exceed the cooling setpoint.
+   ** Warning ** Output:PreprocessorMessage="ExpandObjects" has the following Warning conditions:
+   **   ~~~   ** Warning:  In HVACTemplate:System:DedicatedOutdoorAir "DOAS_LINSE" there is
+   **   ~~~   ** heat recovery with no heating coil. The heat recovery heating mode will be
+   **   ~~~   ** controlled to not exceed the cooling setpoint.
+   ** Warning ** Output:PreprocessorMessage="ExpandObjects" has the following Warning conditions:
+   **   ~~~   ** Warning:  In HVACTemplate:System:DedicatedOutdoorAir "DOAS_ATELIE1" there
+   **   ~~~   ** is heat recovery with no heating coil. The heat recovery heating mode will
+   **   ~~~   ** be controlled to not exceed the cooling setpoint.
+   ** Warning ** Output:PreprocessorMessage="ExpandObjects" has the following Warning conditions:
+   **   ~~~   ** Warning:  In HVACTemplate:System:DedicatedOutdoorAir "DOAS_ATELIE2" there
+   **   ~~~   ** is heat recovery with no heating coil. The heat recovery heating mode will
+   **   ~~~   ** be controlled to not exceed the cooling setpoint.
+   ** Warning ** Output:PreprocessorMessage="ExpandObjects" has the following Warning conditions:
+   **   ~~~   ** Warning:  In HVACTemplate:System:DedicatedOutdoorAir "DOAS_ATELIE3" there
+   **   ~~~   ** is heat recovery with no heating coil. The heat recovery heating mode will
+   **   ~~~   ** be controlled to not exceed the cooling setpoint.
+   ************* Beginning Zone Sizing Calculations
+   ** Warning ** Weather file location will be used rather than entered (IDF) Location object.
+   **   ~~~   ** ..Location object=RS_PELOTAS
+   **   ~~~   ** ..Weather File Location=Camaqu� RS BRA INMET WMO#=869890
+   **   ~~~   ** ..due to location differences, Latitude difference=[0.71] degrees, Longitude difference=[0.38] degrees.
+   **   ~~~   ** ..Time Zone difference=[0.0] hour(s), Elevation difference=[535.29] percent, [91.00] meters.
+   ** Warning ** SetUpDesignDay: Entered DesignDay Barometric Pressure=84930 differs by more than 10% from Standard Barometric Pressure=100034.
+   **   ~~~   ** ...occurs in DesignDay=CAMAQUA_INVERNO, Standard Pressure (based on elevation) will be used.
+   ** Warning ** GetSurfaceData: Construction INTERIOR WINDOW of interzone surface 91E022 does not have the same materials in the reverse order as the construction INTERIOR WINDOW of adjacent surface A49C4B
+   **   ~~~   ** or the properties of the reversed layers are not correct due to differing layer front and back side values
+   **   ~~~   ** ...but Nominal U values are similar, diff=[0.0000] ... simulation proceeds.
+   **   ~~~   ** ...if the two zones are expected to have significantly different temperatures, the proper "reverse" construction should be created.
+   **   ~~~   ** ...this problem for this pair will not be reported again.
+   ** Warning ** GetSurfaceData: Entered Zone Floor Areas differ from calculated Zone Floor Area(s).
+   **   ~~~   ** ...use Output:Diagnostics,DisplayExtraWarnings; to show more details on individual zones.
+   ** Warning ** CalculateZoneVolume: 3 zones are not fully enclosed. For more details use:  Output:Diagnostics,DisplayExtrawarnings; 
+   ** Warning ** DetermineShadowingCombinations: There are 1 surfaces which are receiving surfaces and are non-convex.
+   **   ~~~   ** ...Shadowing values may be inaccurate. Check .shd report file for more surface shading details
+   **   ~~~   ** ...Add Output:Diagnostics,DisplayExtraWarnings; to see individual warnings for each surface.
+   ** Warning ** DeterminePolygonOverlap: Too many figures [>15000]  detected in an overlap calculation. Use Output:Diagnostics,DisplayExtraWarnings; for more details.
+   ** Warning ** GetAirflowNetworkInput: AirflowNetwork:Multizone:Zone = WC_TERREO
+   **   ~~~   ** has more than one surface defined in AirflowNetwork:MultiZone:Surface, but has the same boundary conditions
+   **   ~~~   ** Please check inputs of AirflowNetwork:MultiZone:Surface
+   ** Warning ** GetAirflowNetworkInput: AirflowNetwork:Multizone:Zone = WC_SEGUNDO
+   **   ~~~   ** has more than one surface defined in AirflowNetwork:MultiZone:Surface, but has the same boundary conditions
+   **   ~~~   ** Please check inputs of AirflowNetwork:MultiZone:Surface
+   ** Warning ** GetAirflowNetworkInput: AirflowNetwork:Multizone:Zone = WC_TERCEIRO
+   **   ~~~   ** has more than one surface defined in AirflowNetwork:MultiZone:Surface, but has the same boundary conditions
+   **   ~~~   ** Please check inputs of AirflowNetwork:MultiZone:Surface
+   ** Warning ** SetUpDesignDay: Entered DesignDay Barometric Pressure=84930 differs by more than 10% from Standard Barometric Pressure=100034.
+   **   ~~~   ** ...occurs in DesignDay=CAMAQUA_VERAO, Standard Pressure (based on elevation) will be used.
+   ** Warning ** Calculated design cooling load for zone=RECEPCAO is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** Calculated design cooling load for zone=SALA_AULA is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** Calculated design cooling load for zone=ATELIE1 is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** Calculated design cooling load for zone=SEC_LINSE is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** Calculated design cooling load for zone=LINSE is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** Calculated design cooling load for zone=ATELIE2 is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** Calculated design cooling load for zone=ATELIE3 is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ************* Beginning System Sizing Calculations
+   ** Warning ** GetAirPathData: AirLoopHVAC="DOAS_RECEPCAO" has no Controllers.
+   ** Warning ** GetAirPathData: AirLoopHVAC="DOAS_SALA_AULA" has no Controllers.
+   ** Warning ** GetAirPathData: AirLoopHVAC="DOAS_SEC_LINSE" has no Controllers.
+   ** Warning ** GetAirPathData: AirLoopHVAC="DOAS_LINSE" has no Controllers.
+   ** Warning ** GetAirPathData: AirLoopHVAC="DOAS_ATELIE1" has no Controllers.
+   ** Warning ** GetAirPathData: AirLoopHVAC="DOAS_ATELIE2" has no Controllers.
+   ** Warning ** GetAirPathData: AirLoopHVAC="DOAS_ATELIE3" has no Controllers.
+   ** Warning ** FinalSystemSizing: AirLoop="DOAS_RECEPCAO", Requested sizing on Ventilation,
+   **   ~~~   ** but Zone has no design OA Flow. Zone="RECEPCAO".
+   ** Warning ** FinalSystemSizing: AirLoop="DOAS_SALA_AULA", Requested sizing on Ventilation,
+   **   ~~~   ** but Zone has no design OA Flow. Zone="SALA_AULA".
+   ** Warning ** FinalSystemSizing: AirLoop="DOAS_SEC_LINSE", Requested sizing on Ventilation,
+   **   ~~~   ** but Zone has no design OA Flow. Zone="SEC_LINSE".
+   ** Warning ** FinalSystemSizing: AirLoop="DOAS_LINSE", Requested sizing on Ventilation,
+   **   ~~~   ** but Zone has no design OA Flow. Zone="LINSE".
+   ** Warning ** FinalSystemSizing: AirLoop="DOAS_ATELIE1", Requested sizing on Ventilation,
+   **   ~~~   ** but Zone has no design OA Flow. Zone="ATELIE1".
+   ** Warning ** FinalSystemSizing: AirLoop="DOAS_ATELIE2", Requested sizing on Ventilation,
+   **   ~~~   ** but Zone has no design OA Flow. Zone="ATELIE2".
+   ** Warning ** FinalSystemSizing: AirLoop="DOAS_ATELIE3", Requested sizing on Ventilation,
+   **   ~~~   ** but Zone has no design OA Flow. Zone="ATELIE3".
+   ** Warning ** ManageSizing: Calculated Cooling Design Air Flow Rate for System=DOAS_RECEPCAO is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** ManageSizing: Calculated Cooling Design Air Flow Rate for System=DOAS_SALA_AULA is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** ManageSizing: Calculated Cooling Design Air Flow Rate for System=DOAS_SEC_LINSE is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** ManageSizing: Calculated Cooling Design Air Flow Rate for System=DOAS_LINSE is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** ManageSizing: Calculated Cooling Design Air Flow Rate for System=DOAS_ATELIE1 is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** ManageSizing: Calculated Cooling Design Air Flow Rate for System=DOAS_ATELIE2 is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** ManageSizing: Calculated Cooling Design Air Flow Rate for System=DOAS_ATELIE3 is zero.
+   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs.
+   ** Warning ** ManageSizing: For a plant sizing run, there must be at least 1 Sizing:Plant object input. SimulationControl Plant Sizing option ignored.
+   ************* Testing Individual Branch Integrity
+   ************* All Branches passed integrity testing
+   ************* Testing Individual Supply Air Path Integrity
+   ************* All Supply Air Paths passed integrity testing
+   ************* Testing Individual Return Air Path Integrity
+   ************* All Return Air Paths passed integrity testing
+   ************* No node connection errors were found.
+   ************* Beginning Simulation
+   ** Warning ** GetNextEnvironment: Adaptive Comfort being reported during design day.
+   ** Warning ** GetNextEnvironment: Adaptive Comfort being reported during design day.
+   ************* Simulation Error Summary *************
+   ** Warning ** The following Report Variables were requested but not generated -- check.rdd file
+   **   ~~~   ** Either the IDF did not contain these elements, the variable name is misspelled,
+   **   ~~~   ** or the requested variable is an advanced output which requires Output : Diagnostics, DisplayAdvancedReportVariables;
+   ************* Key=*, VarName=ZONE INFILTRATION AIR CHANGE RATE, Frequency=Hourly
+   ************* Key=*, VarName=ZONE MEAN RADIANTE TEMPERATURE, Frequency=TimeStep
+   ************* Key=*, VarName=ZONE THERMAL COMFORT ASHRAE 55 ADAPTATIVE MODEL TEMPERATURE, Frequency=TimeStep
+   ** Warning ** The following schedule names are "Unused Schedules".  These schedules are in the idf
+   **   ~~~   **  file but are never obtained by the simulation and therefore are NOT used.
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=VN_25
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=CLO_SCHEDULE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=CO2_LIMITE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ALWAYS OFF
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=PMV_SALA_AULA
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_MAX_ADAP_SALA_AULA
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MIN_SALA_AULA
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MAX_SALA_AULA
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=EM_CONFORTO_SALA_AULA
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=PMV_RECEPCAO
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAPTATIVO_PYTHERMAL_RECEPCAO
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_MAX_ADAP_RECEPCAO
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MIN_RECEPCAO
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MAX_RECEPCAO
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=EM_CONFORTO_RECEPCAO
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=PMV_ATELIE1
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAPTATIVO_PYTHERMAL_ATELIE1
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_MAX_ADAP_ATELIE1
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MIN_ATELIE1
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MAX_ATELIE1
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=EM_CONFORTO_ATELIE1
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=PMV_ATELIE2
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAPTATIVO_PYTHERMAL_ATELIE2
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_MAX_ADAP_ATELIE2
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MIN_ATELIE2
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MAX_ATELIE2
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=EM_CONFORTO_ATELIE2
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=PMV_ATELIE3
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAPTATIVO_PYTHERMAL_ATELIE3
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_MAX_ADAP_ATELIE3
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MIN_ATELIE3
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MAX_ATELIE3
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=EM_CONFORTO_ATELIE3
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=PMV_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAPTATIVO_PYTHERMAL_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_MAX_ADAP_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MIN_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MAX_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=EM_CONFORTO_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=PMV_SEC_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAPTATIVO_PYTHERMAL_SEC_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_MAX_ADAP_SEC_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MIN_SEC_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=ADAP_MAX_SEC_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=EM_CONFORTO_SEC_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_SALA_AULA
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_ATELIE1
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_ATELIE2
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_ATELIE3
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_RECEPCAO
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_SEC_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=TEMP_OP_LINSE
+   ************* Schedule:Year or Schedule:Compact or Schedule:File or Schedule:Constant=MOTIVO_ATELIE1
+   ** Warning ** The following week schedule names are "Unused Schedules".  These schedules are in the idf
+   **   ~~~   **  file but are never obtained by the simulation and therefore are NOT used.
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=CLO_SCHEDULE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=CO2_LIMITE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ALWAYS OFF_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=PMV_SALA_AULA_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_MAX_ADAP_SALA_AULA_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MIN_SALA_AULA_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MAX_SALA_AULA_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=EM_CONFORTO_SALA_AULA_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=PMV_RECEPCAO_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAPTATIVO_PYTHERMAL_RECEPCAO_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_MAX_ADAP_RECEPCAO_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MIN_RECEPCAO_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MAX_RECEPCAO_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=EM_CONFORTO_RECEPCAO_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=PMV_ATELIE1_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAPTATIVO_PYTHERMAL_ATELIE1_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_MAX_ADAP_ATELIE1_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MIN_ATELIE1_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MAX_ATELIE1_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=EM_CONFORTO_ATELIE1_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=PMV_ATELIE2_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAPTATIVO_PYTHERMAL_ATELIE2_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_MAX_ADAP_ATELIE2_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MIN_ATELIE2_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MAX_ATELIE2_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=EM_CONFORTO_ATELIE2_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=PMV_ATELIE3_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAPTATIVO_PYTHERMAL_ATELIE3_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_MAX_ADAP_ATELIE3_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MIN_ATELIE3_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MAX_ATELIE3_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=EM_CONFORTO_ATELIE3_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=PMV_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAPTATIVO_PYTHERMAL_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_MAX_ADAP_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MIN_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MAX_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=EM_CONFORTO_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=PMV_SEC_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAPTATIVO_PYTHERMAL_SEC_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_MAX_ADAP_SEC_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MIN_SEC_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=ADAP_MAX_SEC_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=EM_CONFORTO_SEC_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_SALA_AULA_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_ATELIE1_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_ATELIE2_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_ATELIE3_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_RECEPCAO_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_SEC_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=TEMP_OP_LINSE_wk_
+   ************* Schedule:Week:Daily or Schedule:Week:Compact=MOTIVO_ATELIE1_wk_
+   ** Warning ** The following day schedule names are "Unused Schedules".  These schedules are in the idf
+   **   ~~~   **  file but are never obtained by the simulation and therefore are NOT used.
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=CLO_SCHEDULE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=CO2_LIMITE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ALWAYS OFF_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=PMV_SALA_AULA_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_MAX_ADAP_SALA_AULA_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MIN_SALA_AULA_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MAX_SALA_AULA_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=EM_CONFORTO_SALA_AULA_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=PMV_RECEPCAO_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAPTATIVO_PYTHERMAL_RECEPCAO_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_MAX_ADAP_RECEPCAO_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MIN_RECEPCAO_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MAX_RECEPCAO_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=EM_CONFORTO_RECEPCAO_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=PMV_ATELIE1_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAPTATIVO_PYTHERMAL_ATELIE1_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_MAX_ADAP_ATELIE1_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MIN_ATELIE1_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MAX_ATELIE1_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=EM_CONFORTO_ATELIE1_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=PMV_ATELIE2_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAPTATIVO_PYTHERMAL_ATELIE2_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_MAX_ADAP_ATELIE2_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MIN_ATELIE2_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MAX_ATELIE2_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=EM_CONFORTO_ATELIE2_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=PMV_ATELIE3_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAPTATIVO_PYTHERMAL_ATELIE3_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_MAX_ADAP_ATELIE3_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MIN_ATELIE3_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MAX_ATELIE3_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=EM_CONFORTO_ATELIE3_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=PMV_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAPTATIVO_PYTHERMAL_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_MAX_ADAP_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MIN_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MAX_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=EM_CONFORTO_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=PMV_SEC_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAPTATIVO_PYTHERMAL_SEC_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_MAX_ADAP_SEC_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MIN_SEC_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=ADAP_MAX_SEC_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=EM_CONFORTO_SEC_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_SALA_AULA_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_ATELIE1_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_ATELIE2_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_ATELIE3_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_RECEPCAO_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_SEC_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=TEMP_OP_LINSE_dy_
+   ************* Schedule:Day:Hourly or Schedule:Day:Interval or Schedule:Day:List=MOTIVO_ATELIE1_dy_
+   ************* EnergyPlus Warmup Error Summary. During Warmup: 1 Warning; 0 Severe Errors.
+   ************* EnergyPlus Sizing Error Summary. During Sizing: 39 Warning; 0 Severe Errors.
+   ************* EnergyPlus Completed Successfully-- 55 Warning; 0 Severe Errors; Elapsed Time=00hr 00min 55.29sec

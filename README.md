@@ -121,3 +121,8 @@ No Windows, use `.venv\Scripts\python -m pip install -r requirements-dev.txt -c 
 O Husky executa `npm run check` antes de cada `git push`: lint (`ruff`),
 typecheck dos pontos de entrada (`mypy`) e a suíte `pytest`. Para executar
 individualmente: `npm run lint`, `npm run typecheck` ou `npm test`.
+
+## Licença
+
+MIT. © 2024-2026 Gabriel Leite Bessa e GAIA – Universidade Federal de Pelotas
+(UFPel). Ver [LICENSE](LICENSE).
